@@ -1,0 +1,8 @@
+[delta]
+  line-numbers = true
+  navigate = true
+  side-by-side = true
+  features = catppuccin-macchiato
+
+[include]
+  path = ./catppuccin.gitconfig

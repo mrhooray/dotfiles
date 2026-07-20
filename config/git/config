@@ -9,14 +9,9 @@
   lg = log --color --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr | %cs)%Creset %C(white)<%an>%Creset'
   lf = log --color --graph --first-parent --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr | %cs)%Creset %C(white)<%an>%Creset'
 [core]
-  pager = delta 
+  pager = delta
 [diff]
   colorMoved = default
-[delta]
-  line-numbers = true
-  navigate = true
-  side-by-side = true
-  features = catppuccin-macchiato
 [interactive]
   diffFilter = delta --color-only
 [branch]
@@ -32,7 +27,7 @@
 [rerere]
   enabled = true
 [include]
-  path = ./catppuccin.gitconfig
+  path = ./delta.gitconfig
   path = ~/.local.gitconfig
 [rebase]
 	updateRefs = true

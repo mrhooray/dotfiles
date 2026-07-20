@@ -1,5 +1,7 @@
 git:
   branchLogCmd: git lf {{branchName}}
+  pagers:
+    - pager: delta --config ~/.config/lazygit/delta.gitconfig --paging=never
   pull:
     mode: rebase
   push:
