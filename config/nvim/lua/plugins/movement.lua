@@ -7,10 +7,22 @@ return {
   },
   {
     "tris203/precognition.nvim",
-    opts = {},
+    opts = {
+      targetedMotionHints = { enabled = false },
+    },
   },
   {
     "sphamba/smear-cursor.nvim",
     opts = {},
+  },
+  {
+    "folke/flash.nvim",
+    opts = {
+      modes = {
+        char = {
+          enabled = false,
+        },
+      },
+    },
   },
 }
