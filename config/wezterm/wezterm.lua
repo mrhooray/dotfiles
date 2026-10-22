@@ -52,6 +52,7 @@ config.keys = {
   { mods = "CMD|SHIFT", key = "j", action = act.ScrollByPage(1) },
   { mods = "CMD|SHIFT", key = "k", action = act.ScrollByPage(-1) },
   { mods = "CMD|SHIFT", key = "l", action = act.ActivateTabRelative(1) },
+  { mods = "CMD|SHIFT", key = "m", action = wezterm.action_callback(function(window) window:maximize() end) },
   { mods = "CMD|SHIFT", key = "r", action = act.ReloadConfiguration },
   { mods = "CMD|SHIFT", key = "t", action = act.SpawnTab("DefaultDomain") },
   { mods = "CTRL|SHIFT", key = "t", action = act.DisableDefaultAssignment },
