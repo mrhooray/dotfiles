@@ -35,3 +35,14 @@
   - `git fetch`
   - `git rebase origin/<default branch>`
   - `git push --force`
+
+# PR Description
+- Brief and bulleted; no prose paragraphs
+- Title: `<Area>: <outcome>`; the result, not the mechanism
+- Problem: lead with why it matters, then one or two bullets on how it happens
+- Results: right after Problem; answer its why-it-matters, with before vs after numbers when there are any
+- Diagram only when architecture or data flow changes; before/after
+- Changes: short bullets per component; name key identifiers when they help review
+- Tradeoffs and what isn't covered, one bullet each
+- Validation: concrete evidence (commands, IDs, numbers), what wasn't tested, lint/tests in one line
+- Link docs instead of repeating them
