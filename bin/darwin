@@ -57,12 +57,11 @@ defaults write com.apple.menuextra.clock DateFormat -string "EEE MMM d  H:mm"
 defaults write com.apple.screensaver askForPassword -int 1
 defaults write com.apple.screensaver askForPasswordDelay -int 5
 defaults write com.apple.systempreferences NSQuitAlwaysKeepsWindows -bool false
-defaults write org.hammerspoon.Hammerspoon MJConfigFile "$XDG_CONFIG_HOME/hammerspoon/init.lua"
 defaults write com.apple.controlcenter "NSStatusItem Visible Bluetooth" -bool true
 defaults write com.apple.controlcenter "NSStatusItem Visible Sound" -bool true
 
 # restart apps
-for process in cfprefsd ControlCenter Dock Finder SystemUIServer Hammerspoon
+for process in cfprefsd ControlCenter Dock Finder SystemUIServer "Hammerspoon 2"
     if pgrep -q $process
         killall $process
     else

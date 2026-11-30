@@ -54,3 +54,11 @@ else
     echo "Linking: $HOME/.claude/AGENTS.md -> $claude_md"
     ln -sf AGENTS.md "$claude_md"
 fi
+
+hammerspoon="$XDG_CONFIG_HOME/Hammerspoon2"
+if [ -e "$hammerspoon" ]; then
+    echo "Skipping: $hammerspoon (already exists)"
+else
+    echo "Linking: $DOTFILES/config/hammerspoon -> $hammerspoon"
+    ln -sf $DOTFILES/config/hammerspoon "$hammerspoon"
+fi
