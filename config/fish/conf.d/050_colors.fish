@@ -1,3 +1,5 @@
+status is-interactive; or return
+
 set -g fish_color_normal cad3f5
 set -g fish_color_command 8aadf4
 set -g fish_color_param f0c6c6
