@@ -5,6 +5,10 @@ end
 
 status is-interactive; or return
 
+if type -q atuin
+    atuin init fish | source
+end
+
 if type -q starship
     starship init fish | source
 end
