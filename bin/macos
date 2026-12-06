@@ -1,0 +1,80 @@
+#!/usr/bin/env fish
+
+set -g failed 0
+
+function write_preference
+    if not command defaults $argv
+        echo "Failed to write preference: $argv" >&2
+        set -g failed 1
+    end
+end
+
+# --- Keyboard and mouse ---
+write_preference write NSGlobalDomain com.apple.mouse.scaling 0.5
+write_preference write NSGlobalDomain com.apple.mouse.linear -bool true
+write_preference write NSGlobalDomain ApplePressAndHoldEnabled -bool false
+write_preference write NSGlobalDomain InitialKeyRepeat -int 25
+write_preference write NSGlobalDomain KeyRepeat -int 2
+
+# --- Finder ---
+write_preference write NSGlobalDomain AppleShowAllExtensions -bool true
+write_preference write com.apple.desktopservices DSDontWriteNetworkStores -bool true
+write_preference write com.apple.desktopservices DSDontWriteUSBStores -bool true
+write_preference write com.apple.finder _FXSortFoldersFirst -bool true
+write_preference write com.apple.finder FXDefaultSearchScope -string SCcf
+write_preference write com.apple.finder FXEnableExtensionChangeWarning -bool false
+write_preference write com.apple.finder FXPreferredViewStyle -string clmv
+write_preference write com.apple.finder NewWindowTarget -string PfLo
+write_preference write com.apple.finder NewWindowTargetPath -string "file://$HOME/Downloads"
+write_preference write com.apple.finder QuitMenuItem -bool false
+write_preference write com.apple.finder QLEnableTextSelection -bool true
+write_preference write com.apple.finder ShowPathbar -bool true
+write_preference write com.apple.finder ShowRecentTags -bool false
+
+# --- Dock and hot corners ---
+write_preference write com.apple.dock autohide -bool true
+write_preference write com.apple.dock minimize-to-application -bool true
+write_preference write com.apple.dock show-recents -bool false
+write_preference write com.apple.dock tilesize -int 36
+write_preference write com.apple.dock mru-spaces -bool false
+write_preference write com.apple.dock wvous-bl-corner -int 10
+write_preference write com.apple.dock wvous-bl-modifier -int 0
+write_preference write com.apple.dock wvous-br-corner -int 1
+write_preference write com.apple.dock wvous-br-modifier -int 0
+
+# --- System interface ---
+write_preference write NSGlobalDomain AppleShowScrollBars -string WhenScrolling
+write_preference write NSGlobalDomain NSDocumentSaveNewDocumentsToCloud -bool false
+write_preference write NSGlobalDomain NSNavPanelExpandedStateForSaveMode -bool true
+write_preference write NSGlobalDomain NSNavPanelExpandedStateForSaveMode2 -bool true
+write_preference write com.apple.menuextra.battery ShowPercent -string YES
+write_preference write com.apple.menuextra.clock DateFormat -string "EEE MMM d  H:mm"
+write_preference write com.apple.controlcenter "NSStatusItem Visible AirDrop" -bool false
+write_preference write com.apple.controlcenter "NSStatusItem Visible Bluetooth" -bool true
+write_preference write com.apple.controlcenter "NSStatusItem Visible Display" -bool false
+write_preference write com.apple.controlcenter "NSStatusItem Visible FocusModes" -bool false
+write_preference write com.apple.controlcenter "NSStatusItem Visible NowPlaying" -bool false
+write_preference write com.apple.controlcenter "NSStatusItem Visible Sound" -bool true
+write_preference write com.apple.controlcenter "NSStatusItem Visible StageManager" -bool false
+
+# --- Privacy and security ---
+write_preference -currentHost write com.apple.ImageCapture disableHotPlug -bool true
+write_preference write com.apple.screensaver askForPassword -int 1
+write_preference write com.apple.screensaver askForPasswordDelay -int 5
+
+# --- Hammerspoon ---
+write_preference write net.tenshu.Hammerspoon-2 dockMenuBehaviour -string neither
+
+# --- Reload applications ---
+for process in ControlCenter Dock Finder SystemUIServer
+    if pgrep -xq "$process"
+        killall "$process"; or set failed 1
+    end
+end
+
+if pgrep -xq "Hammerspoon 2"
+    killall "Hammerspoon 2"; or set failed 1
+    open -a "Hammerspoon 2"; or set failed 1
+end
+
+exit $failed

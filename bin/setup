@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+set -e
+
+# --- Platform ---
+
+os=$(uname -s)
+case "$os" in
+    Darwin|Linux) ;;
+    *) echo "Unsupported operating system: $os" >&2; exit 1 ;;
+esac
+
+# --- User setup ---
+
+if [ "$(id -u)" -eq 0 ]; then
+    if [ "$os" != Linux ]; then
+        echo "Run setup as a non-root user." >&2
+        exit 1
+    fi
+    if command -v apt-get >/dev/null 2>&1; then
+        apt-get update
+        apt-get install -y sudo
+        admin_group=sudo
+    elif command -v dnf >/dev/null 2>&1; then
+        dnf install -y sudo
+        admin_group=wheel
+    elif command -v pacman >/dev/null 2>&1; then
+        pacman -S --needed --noconfirm sudo
+        admin_group=wheel
+    else
+        echo "Install sudo, then run setup as a non-root user." >&2
+        exit 1
+    fi
+    read -r -p "Username to create or use: " setup_user < /dev/tty
+    if [[ ! "$setup_user" =~ ^[a-z_][a-z0-9_-]*[$]?$ ]] || [ "$setup_user" = root ]; then
+        echo "Enter a valid non-root username." >&2
+        exit 1
+    fi
+    if ! id "$setup_user" >/dev/null 2>&1; then
+        useradd -m -s /bin/bash "$setup_user"
+        usermod -aG "$admin_group" "$setup_user"
+        echo "Set a password for $setup_user:"
+        passwd "$setup_user" < /dev/tty
+    fi
+    if ! sudo -l -U "$setup_user" >/dev/null 2>&1; then
+        echo "$setup_user cannot use sudo. Add the user to $admin_group and enable sudo access for that group, then rerun setup." >&2
+        exit 1
+    fi
+    exec sudo -iu "$setup_user" bash -o pipefail -c \
+        'curl -fsSL https://raw.githubusercontent.com/mrhooray/dotfiles/master/bin/setup | bash' < /dev/tty
+fi
+
+# --- Prerequisites ---
+
+if [ "$os" = Darwin ]; then
+    if ! xcode-select -p >/dev/null 2>&1; then
+        echo "Install the Xcode Command Line Tools, then rerun setup."
+        xcode-select --install
+        exit 1
+    fi
+else
+    if command -v apt-get >/dev/null 2>&1; then
+        sudo apt-get update
+        sudo apt-get install -y git build-essential procps file curl
+    elif command -v dnf >/dev/null 2>&1; then
+        sudo dnf install -y git gcc gcc-c++ make procps-ng file curl
+    elif command -v pacman >/dev/null 2>&1; then
+        sudo pacman -S --needed --noconfirm git base-devel procps-ng file curl
+    else
+        echo "Install Git and Homebrew's Linux build dependencies, then rerun setup." >&2
+        exit 1
+    fi
+fi
+
+if ! command -v git >/dev/null 2>&1; then
+    echo "Git is unavailable. Install Git, then rerun setup." >&2
+    exit 1
+fi
+
+# --- Homebrew ---
+
+if ! command -v brew >/dev/null 2>&1; then
+    for brew_path in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+        if [ -x "$brew_path" ]; then
+            eval "$("$brew_path" shellenv)"
+            break
+        fi
+    done
+fi
+
+if ! command -v brew >/dev/null 2>&1; then
+    installer=$(mktemp)
+    curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh -o "$installer"
+    /bin/bash "$installer" < /dev/tty
+    rm -f "$installer"
+    if [ "$os" = Linux ]; then
+        eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+    elif [ -x /opt/homebrew/bin/brew ]; then
+        eval "$(/opt/homebrew/bin/brew shellenv)"
+    else
+        eval "$(/usr/local/bin/brew shellenv)"
+    fi
+fi
+
+# --- Packages ---
+
+packages=(
+    btop dust exiftool fd fish fzf git git-delta lazygit mise neovim nnn
+    ripgrep sd starship zoxide
+)
+for package in "${packages[@]}"; do
+    if ! brew list --formula "$package" >/dev/null 2>&1; then
+        brew install --formula "$package"
+    fi
+done
+
+if [ "$os" = Darwin ]; then
+    casks=(firefox@beta hammerspoon/tap/hammerspoon2 iina obsidian)
+    for cask in "${casks[@]}"; do
+        if ! brew list --cask "$cask" >/dev/null 2>&1; then
+            brew install --cask "$cask"
+        fi
+    done
+fi
+
+# --- Dotfiles ---
+
+if [ ! -d "$HOME/.dotfiles" ]; then
+    git clone https://github.com/mrhooray/dotfiles.git "$HOME/.dotfiles"
+fi
+link_failed=0
+"$HOME/.dotfiles/bin/dotfiles" || link_failed=1
+
+# --- Login shell ---
+
+fish_shell="$(brew --prefix)/bin/fish"
+if [ ! -x "$fish_shell" ]; then
+    echo "Fish executable not found: $fish_shell" >&2
+    exit 1
+fi
+if ! grep -Fxq "$fish_shell" /etc/shells; then
+    printf '%s\n' "$fish_shell" | sudo tee -a /etc/shells >/dev/null
+fi
+if [ "$os" = Darwin ]; then
+    shell_record=$(dscl . -read "/Users/$(id -un)" UserShell)
+    current_shell=${shell_record#UserShell: }
+else
+    shell_record=$(getent passwd "$(id -un)")
+    current_shell=${shell_record##*:}
+fi
+if [ "$current_shell" != "$fish_shell" ]; then
+    sudo chsh -s "$fish_shell" "$(id -un)"
+fi
+
+# --- System preferences ---
+
+if [ "$os" = Darwin ]; then
+    "$fish_shell" "$HOME/.dotfiles/bin/macos"
+fi
+
+if [ "$link_failed" -ne 0 ]; then
+    echo "Setup completed with dotfile linking errors; review the messages above." >&2
+    exit 1
+fi

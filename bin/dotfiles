@@ -1,64 +1,59 @@
 #!/usr/bin/env bash
-DOTFILES=$HOME/.dotfiles
-XDG_CONFIG_HOME=$HOME/.config
+DOTFILES="$HOME/.dotfiles"
+XDG_CONFIG_HOME="$HOME/.config"
 
-if [ ! -d $DOTFILES ]; then
-    git clone https://github.com/mrhooray/dotfiles.git $DOTFILES
+if [ "$#" -gt 1 ] || { [ "$#" -eq 1 ] && [ "$1" != "--check" ]; }; then
+    echo "Usage: dotfiles [--check]" >&2
+    exit 1
 fi
 
-for i in $(find $DOTFILES -mindepth 1 -maxdepth 1 ! -path '*.git' ! -path '*.gitignore' -iname '.*'); do
-    target="$HOME/$(basename $i)"
-    if [ -e "$target" ]; then
-        echo "Skipping: $target (already exists)"
+if [ ! -d "$DOTFILES" ]; then
+    echo "Missing repository: $DOTFILES" >&2
+    exit 1
+fi
+
+# --- Link handling ---
+
+link() {
+    local source="$1" target="$2"
+
+    if [ -L "$target" ] && [ "$(readlink "$target")" = "$source" ]; then
+        echo "OK: $target"
+    elif [ -e "$target" ] || [ -L "$target" ]; then
+        echo "Conflict: $target (expected link to $source)"
+        conflicts=1
+    elif [ "$check" = 1 ]; then
+        echo "Missing: $target -> $source"
+        conflicts=1
     else
-        echo "Linking: $i -> $target"
-        ln -sf $i "$target"
+        mkdir -p "$(dirname "$target")" || { conflicts=1; return 1; }
+        ln -s "$source" "$target" || { conflicts=1; return 1; }
+        echo "Linked: $target -> $source"
     fi
-done
-
-mkdir -p $XDG_CONFIG_HOME
-for i in $(find $DOTFILES/config -mindepth 1 -maxdepth 1 -iname '*'); do
-    target="$XDG_CONFIG_HOME/$(basename $i)"
-    if [ -e "$target" ]; then
-        echo "Skipping: $target (already exists)"
-    else
-        echo "Linking: $i -> $target"
-        ln -sf $i "$target"
-    fi
-done
-
-agents_md() {
-    local base_dir=$1
-    shift
-    local agents=("$@")
-
-    for agent in "${agents[@]}"; do
-        mkdir -p "$base_dir/$agent"
-        target="$base_dir/$agent/AGENTS.md"
-        if [ -e "$target" ]; then
-            echo "Skipping: $target (already exists)"
-        else
-            echo "Linking: $DOTFILES/AGENTS.md -> $target"
-            ln -sf $DOTFILES/AGENTS.md "$target"
-        fi
-    done
 }
 
-agents_md "$XDG_CONFIG_HOME" "opencode" "amp"
-agents_md "$HOME" ".claude" ".codex" ".agents"
+check=0
+conflicts=0
+[ "$1" = "--check" ] && check=1
 
-claude_md="$HOME/.claude/CLAUDE.md"
-if [ -e "$claude_md" ]; then
-    echo "Skipping: $claude_md (already exists)"
-else
-    echo "Linking: $HOME/.claude/AGENTS.md -> $claude_md"
-    ln -sf AGENTS.md "$claude_md"
+# --- Managed paths ---
+
+link "$DOTFILES/.bashrc" "$HOME/.bashrc"
+for app in fish ghostty git lazygit nvim python ripgrep wezterm; do
+    link "$DOTFILES/config/$app" "$XDG_CONFIG_HOME/$app"
+done
+
+if [ "$(uname -s)" = Darwin ]; then
+    link "$DOTFILES/config/aerospace" "$XDG_CONFIG_HOME/aerospace"
+    link "$DOTFILES/config/hammerspoon" "$XDG_CONFIG_HOME/Hammerspoon2"
 fi
 
-hammerspoon="$XDG_CONFIG_HOME/Hammerspoon2"
-if [ -e "$hammerspoon" ]; then
-    echo "Skipping: $hammerspoon (already exists)"
-else
-    echo "Linking: $DOTFILES/config/hammerspoon -> $hammerspoon"
-    ln -sf $DOTFILES/config/hammerspoon "$hammerspoon"
-fi
+for agent in opencode amp; do
+    link "$DOTFILES/AGENTS.md" "$XDG_CONFIG_HOME/$agent/AGENTS.md"
+done
+for agent in .claude .codex .agents; do
+    link "$DOTFILES/AGENTS.md" "$HOME/$agent/AGENTS.md"
+done
+link AGENTS.md "$HOME/.claude/CLAUDE.md"
+
+exit "$conflicts"
