@@ -1,6 +1,8 @@
 //////////////////////////////////////////////////////
 // render
 //////////////////////////////////////////////////////
+// Enable: defaults write hs.userdefaults calendarEnabled -bool true
+const calendarEnabled = hs.userdefaults.get("calendarEnabled") === true
 const status = hs.menubar.create()
 
 status.setClickCallback(() => {
@@ -11,7 +13,7 @@ hs.timer.doEvery(30, render)
 render()
 
 function render() {
-	const segments = [caffeineSegment(), meetingSegment()].filter((s) => s.text)
+	const segments = [caffeineSegment(), ...(calendarEnabled ? [meetingSegment()] : [])].filter((s) => s.text)
 	status.title = segments.map((s) => s.text).join(" ")
 	status.titleColor = segments.some((s) => s.alert) ? HSColor.hex("#FF3B30") : null
 }
@@ -32,7 +34,9 @@ function toggleCaffeine() {
 //////////////////////////////////////////////////////
 // next meeting
 //////////////////////////////////////////////////////
-hs.permissions.requestCalendars().then(render)
+if (calendarEnabled) {
+	hs.permissions.requestCalendars().then(render)
+}
 
 function meetingSegment() {
 	if (!hs.permissions.checkCalendars()) {
