@@ -48,6 +48,8 @@ if [ "$(uname -s)" = Darwin ]; then
     link "$DOTFILES/config/hammerspoon" "$XDG_CONFIG_HOME/Hammerspoon2"
 fi
 
+link "$DOTFILES/config/omp" "$HOME/.omp/agent"
+
 for agent in opencode amp; do
     link "$DOTFILES/AGENTS.md" "$XDG_CONFIG_HOME/$agent/AGENTS.md"
 done

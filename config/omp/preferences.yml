@@ -1,0 +1,10 @@
+symbolPreset: nerd
+composer:
+  shape: pi
+isolation:
+  backend: auto
+task:
+  isolation:
+    enabled: true
+    merge: patch
+    apply: true

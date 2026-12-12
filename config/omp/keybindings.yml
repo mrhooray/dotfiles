@@ -1,0 +1,4 @@
+app.model.cycleForward: []
+app.model.cycleBackward: []
+tui.editor.cursorUp: [Up, Ctrl+P]
+tui.editor.cursorDown: [Down, Ctrl+N]

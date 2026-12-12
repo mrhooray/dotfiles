@@ -8,6 +8,7 @@ set -gx LSCOLORS Gxfxcxdxbxegedabagacad
 set -gx EDITOR nvim
 set -gx LESSHISTFILE $XDG_STATE_HOME/less/history
 set -gx RIPGREP_CONFIG_PATH $XDG_CONFIG_HOME/ripgrep/ripgreprc
+set -gx PI_CONFIG_FILES $HOME/.omp/agent/preferences.yml
 set -gx FZF_DEFAULT_COMMAND 'rg --files'
 set -gx FZF_DEFAULT_OPTS '-m --height 50% --border'
 set -gx NNN_COLORS '#a744b322'
