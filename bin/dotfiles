@@ -39,7 +39,7 @@ conflicts=0
 # --- Managed paths ---
 
 link "$DOTFILES/.bashrc" "$HOME/.bashrc"
-for app in fish ghostty git lazygit nvim python ripgrep wezterm; do
+for app in fish git lazygit nvim python rex ripgrep wezterm; do
     link "$DOTFILES/config/$app" "$XDG_CONFIG_HOME/$app"
 done
 
