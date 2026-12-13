@@ -2,5 +2,13 @@
 !/.gitignore
 !/preferences.yml
 !/keybindings.yml
+!/extensions/
+!/extensions/swarm/
+!/extensions/swarm/index.ts
+!/extensions/swarm/board.ts
+!/extensions/swarm/swarm.test.ts
+!/skills/
+!/skills/swarm/
+!/skills/swarm/SKILL.md
 !/themes/
 !/themes/catppuccin-macchiato.json
