@@ -154,7 +154,11 @@ fi
 # --- System preferences ---
 
 if [ "$os" = Darwin ]; then
-    "$fish_shell" "$HOME/.dotfiles/bin/macos"
+    if [ -t 1 ]; then
+        "$fish_shell" "$HOME/.dotfiles/bin/macos" < /dev/tty
+    else
+        "$fish_shell" "$HOME/.dotfiles/bin/macos"
+    fi
 fi
 
 if [ "$link_failed" -ne 0 ]; then

@@ -77,4 +77,22 @@ if pgrep -xq "Hammerspoon 2"
     open -a "Hammerspoon 2"; or set failed 1
 end
 
+# --- Hostname ---
+if isatty stdin; and isatty stdout
+    set -l names ComputerName LocalHostName HostName
+    echo "Current hostnames:"
+    for name in $names
+        set -l current (scutil --get $name 2>/dev/null; or echo "(not set)")
+        echo "  $name: $current"
+    end
+
+    if read -l new_hostname -P "Enter new hostname (or press Enter to skip): "; and test -n "$new_hostname"
+        for name in $names
+            sudo scutil --set $name "$new_hostname"; or set failed 1
+        end
+    else
+        echo "Hostname unchanged"
+    end
+end
+
 exit $failed
